@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>הפתעת יום הנישואין שלנו ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Rubik', sans-serif;
+      min-height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      background: linear-gradient(135deg, #fff5f6 0%, #ffe3e8 50%, #ffd6de 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* שכבת לבבות ברקע (תמיד מאחורי התמונה) */
+    #bg-hearts-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* שכבת הצפת הלבבות (מעל הכל לכמה שניות) */
+    #flood-hearts-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+      transition: opacity 0.8s ease;
+    }
+
+    /* מסך פתיחה */
+    #intro-screen {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    #intro-screen.hidden {
+      opacity: 0;
+      transform: scale(0.9);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .open-btn {
+      background: linear-gradient(135deg, #e63946, #c1121f);
+      color: #ffffff;
+      border: none;
+      border-radius: 50px;
+      padding: 20px 36px;
+      font-family: inherit;
+      font-size: clamp(1.1rem, 4.5vw, 1.45rem);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(214, 40, 40, 0.38);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: pulse 2s infinite ease-in-out;
+    }
+
+    .open-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 32px rgba(214, 40, 40, 0.48);
+    }
+
+    .open-btn:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 10px 28px rgba(214, 40, 40, 0.35);
+      }
+      50% {
+        transform: scale(1.04);
+        box-shadow: 0 14px 36px rgba(214, 40, 40, 0.52);
+      }
+    }
+
+    /* מסך ההזמנה */
+    #reveal-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 90px;
+      opacity: 0;
+      transform: scale(0.88);
+      pointer-events: none;
+      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #reveal-screen.visible {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .invitation-wrapper {
+      max-width: min(92vw, 560px);
+      max-height: calc(100dvh - 115px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .invitation-img {
+      max-width: 100%;
+      max-height: calc(100dvh - 115px);
+      width: auto;
+      height: auto;
+      border-radius: 18px;
+      box-shadow: 0 18px 45px rgba(130, 30, 45, 0.22);
+      object-fit: contain;
+      display: block;
+      background: #fff;
+    }
+
+    /* כפתורים בתחתית המסך */
+    .action-btn {
+      position: fixed;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      z-index: 20;
+      padding: 12px 20px;
+      border-radius: 30px;
+      font-family: inherit;
+      font-size: clamp(0.88rem, 3.5vw, 1rem);
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+      transition: transform 0.2s ease, opacity 0.4s ease, background-color 0.2s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .action-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* צד שמאל למטה - הורדת התמונה */
+    #download-btn {
+      left: 18px;
+      background: #d62828;
+      color: #ffffff;
+    }
+
+    #download-btn:hover {
+      background: #b81f1f;
+    }
+
+    /* צד ימין למטה - איפוס הפתעה */
+    #reset-btn {
+      right: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #9e2a2b;
+      border: 1px solid rgba(214, 40, 40, 0.25);
+      backdrop-filter: blur(6px);
+    }
+
+    #reset-btn:hover {
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- קנבס ללבבות ברקע -->
+  <canvas id="bg-hearts-canvas"></canvas>
+
+  <!-- קנבס להצפת הלבבות בפתיחה -->
+  <canvas id="flood-hearts-canvas"></canvas>
+
+  <!-- מסך ראשון: כפתור פתיחה -->
+  <main id="intro-screen">
+    <button id="open-btn" class="open-btn" type="button">
+      לחצי לפתיחת מתנת יום הנישואין
+    </button>
+  </main>
+
+  <!-- מסך שני: תמונת ההזמנה -->
+  <section id="reveal-screen" aria-hidden="true">
+    <div class="invitation-wrapper">
+      <!-- ודא ששם קובץ התמונה בגיטהאב זהה ל-invitation.jpg -->
+      <img
+        id="invitation-img"
+        class="invitation-img"
+        src="invitation.jpg"
+        alt="הזמנה ליום הנישואין הראשון שלנו"
+      />
+    </div>
+  </section>
+
+  <!-- כפתור שמאל למטה: להורדת התמונה -->
+  <a
+    id="download-btn"
+    class="action-btn"
+    href="invitation.jpg"
+    download="הזמנה-ליום-הנישואין.jpg"
+  >
+    להורדת התמונה
+  </a>
+
+  <!-- כפתור ימין למטה: איפוס הפתעה -->
+  <button id="reset-btn" class="action-btn" type="button">
+    איפוס הפתעה
+  </button>
+
+  <script>
+    const introScreen = document.getElementById('intro-screen');
+    const revealScreen = document.getElementById('reveal-screen');
+    const openBtn = document.getElementById('open-btn');
+    const downloadBtn = document.getElementById('download-btn');
+    const resetBtn = document.getElementById('reset-btn');
+
+    const bgCanvas = document.getElementById('bg-hearts-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const floodCanvas = document.getElementById('flood-hearts-canvas');
+    const floodCtx = floodCanvas.getContext('2d');
+
+    let bgHearts = [];
+    let floodHearts = [];
+    let bgRunning = false;
+    let floodRunning = false;
+    let bgAnimId = null;
+    let floodAnimId = null;
+    let revealTimeout = null;
+    let stopFloodTimeout = null;
+
+    const heartColors = ['#e63946', '#d62828', '#ff4d6d', '#c9184a', '#ff758f'];
+
+    function resizeCanvases() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      floodCanvas.width = window.innerWidth;
+      floodCanvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+
+    function drawHeart(ctx, x, y, size, color, alpha, rotation) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const topCurveHeight = size * 0.3;
+      ctx.moveTo(0, topCurveHeight);
+      ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+      ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.1, 0, size);
+      ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.1, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+      ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function createFloodHeart() {
+      return {
+        x: Math.random() * floodCanvas.width,
+        y: floodCanvas.height + Math.random() * 120,
+        size: 22 + Math.random() * 44,
+        speedY: 4 + Math.random() * 6.5,
+        speedX: (Math.random() - 0.5) * 3,
+        rotation: (Math.random() - 0.5) * 0.6,
+        rotSpeed: (Math.random() - 0.5) * 0.04,
+        alpha: 0.75 + Math.random() * 0.25,
+        color: heartColors[Math.floor(Math.random() * heartColors.length)]
+      };
+    }
+
+    function createBgHeart(randomY = false) {
+      return {
+        x: Math.random() * bgCanvas.width,
+        y: randomY ? Math.random() * bgCanvas.height : bgCanvas.height + 30,
+        size: 14 + Math.random() * 22,
+        speedY: 0.7 + Math.random() * 1.4,
+        swayAmp: 0.4 + Math.random() * 0.8,
+        swayPhase: Math.random() * Math.PI * 2,
+        rotation: (Math.random() - 0.5) * 0.4,
+        alpha: 0.22 + Math.random() * 0.35,
+        color: heartColors[Math.floor(Math.random() * heartColors.length)]
+      };
+    }
+
+    function animateFlood() {
+      if (!floodRunning) return;
+      floodCtx.clearRect(0, 0, floodCanvas.width, floodCanvas.height);
+
+      // יצירת גל צפוף של לבבות
+      for (let i = 0; i < 6; i++) {
+        if (floodHearts.length < 220) {
+          floodHearts.push(createFloodHeart());
+        }
+      }
+
+      for (let i = floodHearts.length - 1; i >= 0; i--) {
+        const h = floodHearts[i];
+        h.y -= h.speedY;
+        h.x += h.speedX;
+        h.rotation += h.rotSpeed;
+        drawHeart(floodCtx, h.x, h.y, h.size, h.color, h.alpha, h.rotation);
+
+        if (h.y < -80) {
+          floodHearts.splice(i, 1);
+        }
+      }
+
+      floodAnimId = requestAnimationFrame(animateFlood);
+    }
+
+    function animateBg() {
+      if (!bgRunning) return;
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      for (let i = 0; i < bgHearts.length; i++) {
+        const h = bgHearts[i];
+        h.y -= h.speedY;
+        h.swayPhase += 0.02;
+        h.x += Math.sin(h.swayPhase) * h.swayAmp;
+
+        drawHeart(bgCtx, h.x, h.y, h.size, h.color, h.alpha, h.rotation);
+
+        if (h.y < -40) {
+          bgHearts[i] = createBgHeart(false);
+        }
+      }
+
+      bgAnimId = requestAnimationFrame(animateBg);
+    }
+
+    function startSurprise() {
+      // הסתרת מסך הפתיחה
+      introScreen.classList.add('hidden');
+
+      // הפעלת הצפת הלבבות
+      floodHearts = [];
+      for (let i = 0; i < 70; i++) {
+        const h = createFloodHeart();
+        h.y = Math.random() * floodCanvas.height;
+        floodHearts.push(h);
+      }
+      floodCanvas.style.opacity = '1';
+      floodRunning = true;
+      animateFlood();
+
+      // הפעלת לבבות הרקע במקביל
+      bgHearts = [];
+      for (let i = 0; i < 32; i++) {
+        bgHearts.push(createBgHeart(true));
+      }
+      bgRunning = true;
+      animateBg();
+
+      // לאחר 2.4 שניות: דעיכת ההצפה וחשיפת ההזמנה והכפתורים
+      revealTimeout = setTimeout(() => {
+        floodCanvas.style.opacity = '0';
+        revealScreen.classList.add('visible');
+        revealScreen.setAttribute('aria-hidden', 'false');
+        downloadBtn.classList.add('visible');
+        resetBtn.classList.add('visible');
+      }, 2400);
+
+      // עצירת ציור שכבת ההצפה לאחר שדעכה
+      stopFloodTimeout = setTimeout(() => {
+        floodRunning = false;
+        cancelAnimationFrame(floodAnimId);
+        floodCtx.clearRect(0, 0, floodCanvas.width, floodCanvas.height);
+        floodHearts = [];
+      }, 3300);
+    }
+
+    function resetSurprise() {
+      clearTimeout(revealTimeout);
+      clearTimeout(stopFloodTimeout);
+
+      floodRunning = false;
+      bgRunning = false;
+      cancelAnimationFrame(floodAnimId);
+      cancelAnimationFrame(bgAnimId);
+
+      floodCtx.clearRect(0, 0, floodCanvas.width, floodCanvas.height);
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      floodHearts = [];
+      bgHearts = [];
+
+      revealScreen.classList.remove('visible');
+      revealScreen.setAttribute('aria-hidden', 'true');
+      downloadBtn.classList.remove('visible');
+      resetBtn.classList.remove('visible');
+
+      introScreen.classList.remove('hidden');
+    }
+
+    openBtn.addEventListener('click', startSurprise);
+    resetBtn.addEventListener('click', resetSurprise);
+  </script>
+</body>
+</html>
